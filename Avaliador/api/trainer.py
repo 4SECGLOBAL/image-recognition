@@ -15,10 +15,11 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
+from DataScrapper.dataset_paths import pasta_anotada
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 YOLO_EXEC = Path(shutil.which("yolo") or REPO_ROOT / "env_model" / "bin" / "yolo")
-AUTO_ANNOTATE_LABELS_DIR = REPO_ROOT / "DataScrapper" / "images_auto_annotate_labels"
 AVALIADOR_DIR = REPO_ROOT / "Avaliador"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".avif"}
 
@@ -96,7 +97,7 @@ class DistributeRequest(BaseModel):
         default=None,
         description=(
             "Nome da pasta usada para buscar "
-            "DataScrapper/images_auto_annotate_labels/<data>. "
+            "DataScrapper/images_auto_annotate_labels/<data>. Para dataset-projeto, usa DATASET_PROJETO_DIR. "
             "Se vazio, usa a data de hoje no fuso UTC-3."
         ),
         examples=["dataset-projeto"],
@@ -505,7 +506,7 @@ def copiar_split(
 
 def executar_distribuicao(payload: DistributeRequest) -> DistributeResponse:
     data = normalizar_data(payload.data)
-    source_dir = AUTO_ANNOTATE_LABELS_DIR / data
+    source_dir = pasta_anotada(data)
 
     if not source_dir.exists() or not source_dir.is_dir():
         raise HTTPException(status_code=404, detail=f"Pasta de anotacoes nao encontrada: {source_dir}")
@@ -791,7 +792,7 @@ async def avaliar(payload: EvaluationRequest) -> EvaluationResponse:
     summary="Distribui imagens anotadas no dataset YOLO",
     description=(
         "Monta o dataset do Avaliador a partir dos pares imagem+label em "
-        "`DataScrapper/images_auto_annotate_labels/<data>`. "
+        "`DataScrapper/images_auto_annotate_labels/<data>`. A origem de `dataset-projeto` é configurada por `DATASET_PROJETO_DIR`. "
         "Recebe opcionalmente `data` com o nome da pasta (por exemplo, "
         "`dataset-projeto`); se não for enviada, usa a data de hoje no fuso UTC-3. "
         "Cada imagem precisa ter um `.txt` com "

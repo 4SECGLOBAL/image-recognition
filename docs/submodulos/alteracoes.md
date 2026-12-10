@@ -8,6 +8,8 @@ Em 10/12/2026, a maior pasta do projeto por tamanho total das imagens armazenada
 
 O diretório `DataScrapper/` reunia **4.706 imagens (751,3 MiB)** contando todas as subpastas visíveis, inclusive `dataset-projeto`. A medição considerou os arquivos de imagem presentes no disco, incluindo os ignorados pelo Git.
 
+Após essa medição, Augusto moveu `dataset-projeto` para `/home/augusto/Dataset/dataset-projeto/`. O novo diretório contém **4.099 imagens, 4.098 arquivos de anotação e um `classes.txt`**. Duas imagens, uma JPG e outra WebP, compartilham o mesmo nome-base e o mesmo label. O caminho local fica em `DATASET_PROJETO_DIR` no `.env` da raiz. Para copiar esse conjunto por `rsync`, use a pasta externa como origem, pois a cópia da árvore do repositório já não a inclui.
+
 ## Como reaplicar em um clone novo
 
 Na raiz do projeto, inicialize os submódulos com `git submodule update --init --recursive`. Na seção desejada, copie o conteúdo do bloco `diff` para um arquivo temporário, por exemplo `/tmp/4sec-submodulo.patch`. Entre no diretório do submódulo e confira com `git rev-parse HEAD` se ele está na revisão-base indicada. Execute dentro dele:

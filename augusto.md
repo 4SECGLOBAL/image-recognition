@@ -83,7 +83,9 @@ Distribuição das imagens+anotações (endpoint `POST /api/3/evaluator/distribu
 O endpoint monta o dataset do Avaliador a partir das imagens já anotadas em
 `DataScrapper/images_auto_annotate_labels/<data>`. Ele recebe opcionalmente em
 `data` o nome da pasta; se o campo não for enviado, usa a data de hoje no fuso
-UTC-3.
+UTC-3. Para `data=dataset-projeto`, a origem no host é a pasta indicada por
+`DATASET_PROJETO_DIR` no `.env` da raiz, atualmente
+`/home/augusto/Dataset/dataset-projeto/`.
 
 Exemplo:
 ```json

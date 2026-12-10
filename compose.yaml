@@ -11,6 +11,7 @@ services:
     volumes:
       - ./DataScrapper/images:/app/DataScrapper/images
       - ./DataScrapper/images_auto_annotate_labels:/app/DataScrapper/images_auto_annotate_labels
+      - ${DATASET_PROJETO_DIR:-./DataScrapper/images_auto_annotate_labels/dataset-projeto}:/app/DataScrapper/images_auto_annotate_labels/dataset-projeto
       - ./DataScrapper/listas_termos:/app/DataScrapper/listas_termos
 
   yolo-labelling-tool: # 2° Estágio, https://github.com/asd65241/yolo-labelling-tool
@@ -47,6 +48,7 @@ services:
       - ./yolov8n.pt:/app/yolov8n.pt:ro
       - ./DataScrapper/images:/app/DataScrapper/images
       - ./DataScrapper/images_auto_annotate_labels:/app/DataScrapper/images_auto_annotate_labels
+      - ${DATASET_PROJETO_DIR:-./DataScrapper/images_auto_annotate_labels/dataset-projeto}:/app/DataScrapper/images_auto_annotate_labels/dataset-projeto
 
   # 4° Estágio
   evaluator-api:
@@ -73,6 +75,7 @@ services:
                 - gpu
     volumes:
       - ./DataScrapper/images_auto_annotate_labels:/app/DataScrapper/images_auto_annotate_labels
+      - ${DATASET_PROJETO_DIR:-./DataScrapper/images_auto_annotate_labels/dataset-projeto}:/app/DataScrapper/images_auto_annotate_labels/dataset-projeto
       - ./Avaliador:/app/Avaliador
       - ./Avaliador/data.yaml:/app/Avaliador/data.yaml
       - ./runs:/app/runs

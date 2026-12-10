@@ -9,13 +9,19 @@ from datetime import datetime
 from time import perf_counter
 
 
+if __package__:
+    from .dataset_paths import AUTO_ANNOTATE_LABELS_DIR, pasta_anotada
+else:  # Execução direta com python DataScrapper/augment_tonalidades.py
+    from dataset_paths import AUTO_ANNOTATE_LABELS_DIR, pasta_anotada
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="Aplica augmentations de tonalidade em imagens e labels YOLO.")
     parser.add_argument(
         "nome_pasta",
         nargs="?",
         default="",
-        help="Nome da pasta em images_auto_annotate_labels. Se vazio, usa a data de hoje.",
+        help="Nome do lote em images_auto_annotate_labels ou dataset-projeto (DATASET_PROJETO_DIR). Se vazio, usa a data de hoje.",
     )
     return parser.parse_args()
 
@@ -362,10 +368,14 @@ def processar_sem_fundo_em_lote(imagens, input_labels_dir, output_images_dir, ou
 
 
 def processar(nome_pasta: str):
-    input_images_dir = Path(f"DataScrapper/images_auto_annotate_labels/{nome_pasta}")
-    input_labels_dir = Path(f"DataScrapper/images_auto_annotate_labels/{nome_pasta}")
-    output_images_dir = Path(f"DataScrapper/images_auto_annotate_labels/{nome_pasta}_aug")
-    output_labels_dir = Path(f"DataScrapper/images_auto_annotate_labels/{nome_pasta}_aug")
+    if Path(nome_pasta).is_absolute() or ".." in Path(nome_pasta).parts:
+        raise ValueError("Informe o nome da pasta do lote.")
+    input_images_dir = pasta_anotada(nome_pasta)
+    input_labels_dir = input_images_dir
+    output_images_dir = AUTO_ANNOTATE_LABELS_DIR / f"{nome_pasta}_aug"
+    output_labels_dir = output_images_dir
+    if input_images_dir.resolve().is_relative_to(output_images_dir.resolve()):
+        raise ValueError(f"A saída da augmentation contém o dataset de entrada: {output_images_dir}")
 
     imagens_encontradas = [
         p for p in input_images_dir.rglob("*")

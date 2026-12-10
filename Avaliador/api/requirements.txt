@@ -2,3 +2,4 @@ fastapi
 pillow>=11.3.0
 pyyaml
 uvicorn[standard]
+python-dotenv

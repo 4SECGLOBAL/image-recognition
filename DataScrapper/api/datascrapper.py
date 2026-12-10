@@ -13,13 +13,13 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from DataScrapper.dataset_paths import AUTO_ANNOTATE_LABELS_DIR, pasta_anotada
 from DataScrapper.listas_termos.gerar_termos import GeradorTermosBusca, normalizar_lista_classes
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LISTAS_TERMOS_DIR = REPO_ROOT / "DataScrapper" / "listas_termos"
 IMAGES_DIR = REPO_ROOT / "DataScrapper" / "images"
-AUTO_ANNOTATE_LABELS_DIR = REPO_ROOT / "DataScrapper" / "images_auto_annotate_labels"
 SCRIPT_PATH = REPO_ROOT / "coleta_e_limpeza.sh"
 AUGMENT_TONALIDADES_SCRIPT_PATH = REPO_ROOT / "DataScrapper" / "augment_tonalidades.py"
 
@@ -111,7 +111,7 @@ class GerarTermosResponse(BaseModel):
 class AugmentTonalidadesRequest(BaseModel):
     nome_pasta: str = Field(
         default="",
-        description="Nome da pasta em DataScrapper/images_auto_annotate_labels. Se vazio, usa a data de hoje.",
+        description="Nome do lote em DataScrapper/images_auto_annotate_labels ou dataset-projeto (DATASET_PROJETO_DIR). Se vazio, usa a data de hoje.",
         examples=["2026-05-30"],
     )
 
@@ -318,13 +318,14 @@ def executar_fluxo(payload: ColetaLimpezaRequest, termo_busca: str, termos_subme
 
 def executar_augment_tonalidades(payload: AugmentTonalidadesRequest) -> AugmentTonalidadesResponse:
     nome_pasta = payload.nome_pasta or obter_nome_pasta_hoje()
-    input_dir = AUTO_ANNOTATE_LABELS_DIR / nome_pasta
+    input_dir = pasta_anotada(nome_pasta)
+    input_display = str(input_dir.relative_to(REPO_ROOT)) if input_dir.is_relative_to(REPO_ROOT) else str(input_dir)
     output_dir = AUTO_ANNOTATE_LABELS_DIR / f"{nome_pasta}_aug"
 
     if not input_dir.is_dir():
-        raise HTTPException(status_code=404, detail=f"Diretório de entrada não encontrado: {input_dir.relative_to(REPO_ROOT)}")
+        raise HTTPException(status_code=404, detail=f"Diretório de entrada não encontrado: {input_display}")
     if contar_imagens_em(input_dir) == 0:
-        raise HTTPException(status_code=400, detail=f"Nenhuma imagem encontrada em: {input_dir.relative_to(REPO_ROOT)}")
+        raise HTTPException(status_code=400, detail=f"Nenhuma imagem encontrada em: {input_display}")
 
     comando = [
         sys.executable,
@@ -381,7 +382,7 @@ def executar_augment_tonalidades(payload: AugmentTonalidadesRequest) -> AugmentT
     response = AugmentTonalidadesResponse(
         comando=comando,
         nome_pasta=nome_pasta,
-        input_dir=str(input_dir.relative_to(REPO_ROOT)),
+        input_dir=input_display,
         output_dir=str(output_dir.relative_to(REPO_ROOT)),
         returncode=returncode,
         imagens_resultantes=contar_imagens_em(output_dir),

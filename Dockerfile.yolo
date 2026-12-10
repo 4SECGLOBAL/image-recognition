@@ -37,6 +37,7 @@ CMD ["uvicorn", "AutoAnotador.api.main:app", "--host", "0.0.0.0", "--port", "800
 
 FROM yolo-runtime AS evaluator
 
+COPY DataScrapper/dataset_paths.py /app/DataScrapper/dataset_paths.py
 COPY Avaliador /app/Avaliador
 COPY AutoAnotador /app/AutoAnotador
 COPY avaliacao.sh /app/avaliacao.sh

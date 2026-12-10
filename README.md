@@ -36,6 +36,16 @@ Utilize os scripts de instalação:
 ./install_requirements.sh
 ```
 
+### Localização do dataset anotado
+
+Na raiz do projeto, defina `DATASET_PROJETO_DIR` no arquivo `.env` com o caminho da pasta que contém as imagens e os labels de `dataset-projeto`. Em um clone novo, use `.env.example` como modelo.
+
+```dotenv
+DATASET_PROJETO_DIR=/home/augusto/Dataset/dataset-projeto
+```
+
+O Docker Compose monta essa pasta em `/app/DataScrapper/images_auto_annotate_labels/dataset-projeto` nas APIs de coleta, anotação e avaliação. A distribuição continua aceitando `{"data": "dataset-projeto"}`. Na execução Python local, a distribuição e a augmentation leem o mesmo `.env`. Uma variável já exportada no shell tem precedência. Os lotes por data e a saída `dataset-projeto_aug` continuam em `DataScrapper/images_auto_annotate_labels/`.
+
 ### Habilitar GPUs NVIDIA no Docker (Linux/Ubuntu)
 
 Para que contêineres Docker reconheçam as GPUs NVIDIA, a máquina deve possuir o driver NVIDIA e o Docker instalados e funcionando. Em seguida, instale e configure o NVIDIA Container Toolkit:
