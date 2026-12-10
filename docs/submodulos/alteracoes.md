@@ -2,6 +2,12 @@
 
 A branch `feat/augusto` do projeto 4SEC registra aqui as adaptações feitas sobre as revisões de origem. O clone com `git submodule update --init --recursive` obtém as revisões-base. Os dois diffs abaixo preservam as alterações completas para revisão e aplicação local.
 
+## Imagens locais do DataScrapper
+
+Em 10/12/2026, a maior pasta do projeto por tamanho total das imagens armazenadas diretamente nela era `DataScrapper/images_auto_annotate_labels/dataset-projeto`, com **4.099 imagens (653,3 MiB)**.
+
+O diretório `DataScrapper/` reunia **4.706 imagens (751,3 MiB)** contando todas as subpastas visíveis, inclusive `dataset-projeto`. A medição considerou os arquivos de imagem presentes no disco, incluindo os ignorados pelo Git.
+
 ## Como reaplicar em um clone novo
 
 Na raiz do projeto, inicialize os submódulos com `git submodule update --init --recursive`. Na seção desejada, copie o conteúdo do bloco `diff` para um arquivo temporário, por exemplo `/tmp/4sec-submodulo.patch`. Entre no diretório do submódulo e confira com `git rev-parse HEAD` se ele está na revisão-base indicada. Execute dentro dele:
